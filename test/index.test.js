@@ -25,6 +25,27 @@ describe("Face", function () {
     expect(face.upem).to.equal(1000);
   });
 
+  it("referenceTable result survives WASM memory growth", function () {
+    let blob = new hb.Blob(
+      fs.readFileSync(path.join(__dirname, "fonts/noto/NotoSans-Regular.ttf")),
+    );
+    let face = new hb.Face(blob);
+    const table = face.referenceTable("hhea");
+    const expected = [...table];
+    expect(expected).to.have.lengthOf(36);
+    // Large enough to grow the WASM memory, which detaches views of the old one.
+    new hb.Blob(new Uint8Array(64 * 1024 * 1024));
+    expect([...table]).to.deep.equal(expected);
+  });
+
+  it("referenceTable returns undefined for a missing table", function () {
+    let blob = new hb.Blob(
+      fs.readFileSync(path.join(__dirname, "fonts/noto/NotoSans-Regular.ttf")),
+    );
+    let face = new hb.Face(blob);
+    expect(face.referenceTable("none")).to.be.undefined;
+  });
+
   it("getAxisInfos returns details of a variable font", function () {
     let blob = new hb.Blob(
       fs.readFileSync(

@@ -68,11 +68,13 @@ export class Face {
   referenceTable(table: string): Uint8Array | undefined {
     const blob = exports.hb_face_reference_table(this.ptr, hb_tag(table));
     const length = exports.hb_blob_get_length(blob);
-    if (!length) {
-      return;
+    let data: Uint8Array | undefined;
+    if (length) {
+      const dataPtr = exports.hb_blob_get_data(blob, 0);
+      data = Module.HEAPU8.slice(dataPtr, dataPtr + length);
     }
-    const blobptr = exports.hb_blob_get_data(blob, 0);
-    return Module.HEAPU8.subarray(blobptr, blobptr + length);
+    exports.hb_blob_destroy(blob);
+    return data;
   }
 
   /**
