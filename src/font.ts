@@ -174,7 +174,11 @@ export class Font {
    * @returns A new Font object representing the sub font.
    */
   subFont(): Font {
-    return new Font(exports.hb_font_create_sub_font(this.ptr));
+    const ptr = exports.hb_font_create_sub_font(this.ptr);
+    const font = new Font(ptr);
+    // The wrapper takes its own reference, so release the one from creation.
+    exports.hb_font_destroy(ptr);
+    return font;
   }
 
   /**
